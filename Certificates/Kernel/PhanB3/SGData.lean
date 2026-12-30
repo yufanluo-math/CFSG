@@ -1,3 +1,4 @@
+/- Certificate data paths updated for TamePresentation. Data and checks unchanged. -/
 module
 
 public import Certificates.Data.Kernel.Misc.Coset.ActOrbit
@@ -7,7 +8,7 @@ import CFSG.Certificates.Kernel.Common.JsonGz
 
 public section
 
-#kc_repo #kc_blocked_root CFSG.KAct.PhanB3SG.B "Certificates/Kernel/PhanB3/data/B3SG.a"
+#kc_repo #kc_blocked_root CFSG.KAct.PhanB3SG.B "Certificates/Kernel/PhanB3/data/B3SG.certdata"
   8 4 65535 42560 10537152480172063161
 
 #kc_repo #kc_json CFSG.KAct.PhanB3SG "Certificates/Kernel/PhanB3/data/B3SG.json" 13125

@@ -1,3 +1,4 @@
+/- Certificate data paths updated for TamePresentation. Data and checks unchanged. -/
 module
 
 public import Certificates.Data.Kernel.Misc.Coset.ActReg
@@ -7,13 +8,13 @@ import CFSG.Certificates.Kernel.Common.JsonGz
 
 public section
 
-#kc_repo #kc_blocked_root CFSG.KAct.J3Gamma.A "Certificates/Kernel/J3Gamma/data/GamAct.a"
+#kc_repo #kc_blocked_root CFSG.KAct.J3Gamma.A "Certificates/Kernel/J3Gamma/data/GamAct.certdata"
   8 4 65535 139968 6481325622669322736
 
-#kc_repo #kc_blocked_root CFSG.KAct.J3Gamma.S "Certificates/Kernel/J3Gamma/data/GamS.a"
+#kc_repo #kc_blocked_root CFSG.KAct.J3Gamma.S "Certificates/Kernel/J3Gamma/data/GamS.certdata"
   8 4 65535 23328 16184716574727109187
 
-#kc_repo #kc_blocked_root CFSG.KAct.J3Gamma.P "Certificates/Kernel/J3Gamma/data/GamP.a"
+#kc_repo #kc_blocked_root CFSG.KAct.J3Gamma.P "Certificates/Kernel/J3Gamma/data/GamP.certdata"
   8 4 65535 23328 11071566684216948113
 
 #kc_repo #kc_json CFSG.KAct.J3Gamma "Certificates/Kernel/J3Gamma/data/GamW.json" 5274

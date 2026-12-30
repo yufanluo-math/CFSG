@@ -1,3 +1,4 @@
+/- Certificate data paths updated for TamePresentation. Data and checks unchanged. -/
 module
 
 public import Certificates.Data.Kernel.Misc.Coset.Act
@@ -7,7 +8,7 @@ import CFSG.Certificates.Kernel.Common.JsonGz
 
 public section
 
-#kc_blocked CFSG.KAct.XU42H.A include_bytes "data/XU42H.a" 8 4 65535 34560 12761575774251774067
+#kc_blocked CFSG.KAct.XU42H.A include_bytes "data/XU42H.certdata" 8 4 65535 34560 12761575774251774067
 #kc_blocked CFSG.KAct.XU42H.B include_bytes "data/XU42H.b" 8 4 65535 43200 823700578852973718
 
 namespace CFSG.KAct.XU42H

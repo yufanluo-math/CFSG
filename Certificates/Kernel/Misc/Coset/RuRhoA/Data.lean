@@ -1,3 +1,4 @@
+/- Certificate data paths updated for TamePresentation. Data and checks unchanged. -/
 module
 
 public import Certificates.Data.Kernel.Misc.Coset.Act
@@ -7,7 +8,7 @@ import CFSG.Certificates.Kernel.Common.Repo
 
 public section
 
-#kc_blocked CFSG.KAct.RuRho.A include_bytes "data/RuRho.a" 8 4 65535 194880 3808388335299442022
+#kc_blocked CFSG.KAct.RuRho.A include_bytes "data/RuRho.certdata" 8 4 65535 194880 3808388335299442022
 #kc_blocked CFSG.KAct.RuRho.B include_bytes "data/RuRho.b" 8 4 65535 389760 13672079227877711382
 
 namespace CFSG.KAct.RuRho
