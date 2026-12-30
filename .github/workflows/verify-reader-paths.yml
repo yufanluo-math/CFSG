@@ -1,0 +1,96 @@
+name: Test CFSG package-relative paths with Lean 4.36.0
+on:
+  push:
+    branches: [verify-reader-paths-f7e50d9]
+permissions:
+  contents: write
+jobs:
+  regression:
+    if: github.repository == 'yufanluo-math/CFSG' && github.actor == 'yufanluo-math'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f7e50d9de083f07e1ed61cbf778f2bdc0a92836a
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /CFSG/Certificates/Kernel/Common/LoadTree.lean
+            /CFSG/Certificates/Kernel/Common/TextPiecesD.lean
+            /CFSG/Certificates/Kernel/Common/TextRange.lean
+            /CFSG/Certificates/Kernel/Common/Harness.lean
+            /CFSG/Certificates/Kernel/BabyMonster/B64Gen.lean
+            /CFSG/Certificates/Kernel/BabyMonster/PktGen.lean
+            /CFSG/Certificates/Kernel/BabyMonster/Load.lean
+            /CFSG/Certificates/Kernel/YModel/TextGen.lean
+            /CFSG/Certificates/Kernel/YModel/TextSplit.lean
+            /CFSG/Certificates/Kernel/Common/Repo.lean
+            /CFSG/Certificates/Kernel/Common/Tab.lean
+            /CFSG/Certificates/Kernel/Common/Loop.lean
+            /CFSG/Certificates/Kernel/Common/Lce.lean
+            /CFSG/Certificates/Kernel/Common/AddThm.lean
+            /CFSG/Certificates/Kernel/Common/NatTree.lean
+            /CFSG/Certificates/Kernel/Common/DataRoot.lean
+            /Certificates/Data/Kernel/YModel/Text.lean
+            /CFSG/Monster/B/Fischer/Fi22FormsData.lean
+            /Certificates/Kernel/Sporadic/Fi22/F3152Bind.lean
+            /Certificates/Data/CFSGNative/Fi22Pinned/fi22-forms.txt
+            /Certificates/Data/CFSGNative/Fi22Pinned/fi22-invariant-form.txt
+      - name: Apply only the ten path-related source edits and verify each blob
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f7e50d9de083f07e1ed61cbf778f2bdc0a92836a
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          python3 - <<'PY'
+          import subprocess as sp, os, shutil
+          from pathlib import Path
+          expected = {"Common/LoadTree":"c56eeaa3dfe676be33d6d9ea2a4564dda12cd16d","Common/TextPiecesD":"f7a5297fc71170bf6ad7c82efbe4f0c3ee5d7e7e","Common/TextRange":"68e870b7547a151fc40d0a06a617a4b200fabbf6","Common/Harness":"5cdea8e202be4e2c1d69f5c79997beb6378b5828","BabyMonster/B64Gen":"f0bc2aa3e4be76ce198b9f0a6bc86ed2ca7f79d1","BabyMonster/PktGen":"036cc3a67861772b20bd5fa5f2e6282ee3274246","BabyMonster/Load":"9b41e8a1a2a7e44b74806006bb42261fa02e511f","YModel/TextGen":"993ff62a56dddb1eff2039ede8658623557a4717","YModel/TextSplit":"74ea1136e7f409e4a52b8b6eb911dad59f04fe43","Common/Repo":"42ff9f6d811b5a0e2890eb076413190adc07002d"}
+          def git(*args):
+              return sp.check_output(['git',*args],text=True).strip()
+          paths = []
+          for name,oid in expected.items():
+              p = Path('CFSG/Certificates/Kernel')/(name+'.lean')
+              s = p.read_text()
+              if name == 'Common/Repo':
+                  s = s.replace('meta def pkgRoot','-- TamePresentation fork: share the same package root with the certificate readers.\npublic meta def pkgRoot')
+              else:
+                  s = s.replace('module\n\n','module\n\n-- TamePresentation fork: resolve repository files from the calling CFSG module.\npublic meta import CFSG.Certificates.Kernel.Common.Repo\n',1)
+                  for v in ['path','p']:
+                      s = s.replace('IO.FS.readBinFile '+v+'.getString','IO.FS.readBinFile ((← CFSG.KC.Repo.pkgRoot) / '+v+'.getString)')
+                  s = s.replace('let path := path.getString','let path := ((← CFSG.KC.Repo.pkgRoot) / path.getString).toString')
+              p.write_text(s)
+              assert git('hash-object',str(p)) == oid, name
+              paths.append(str(p))
+          git('add','--sparse','--',*paths)
+          assert set(git('diff','--cached','--name-only').splitlines()) == set(paths)
+          tmp=Path(os.environ['RUNNER_TEMP'])/'consumer'
+          dep=tmp/'.lake/packages/cfsg'
+          for name in ["CFSG/Certificates/Kernel/Common/LoadTree.lean","CFSG/Certificates/Kernel/Common/TextPiecesD.lean","CFSG/Certificates/Kernel/Common/TextRange.lean","CFSG/Certificates/Kernel/Common/Harness.lean","CFSG/Certificates/Kernel/BabyMonster/B64Gen.lean","CFSG/Certificates/Kernel/BabyMonster/PktGen.lean","CFSG/Certificates/Kernel/BabyMonster/Load.lean","CFSG/Certificates/Kernel/YModel/TextGen.lean","CFSG/Certificates/Kernel/YModel/TextSplit.lean","CFSG/Certificates/Kernel/Common/Repo.lean","CFSG/Certificates/Kernel/Common/Tab.lean","CFSG/Certificates/Kernel/Common/Loop.lean","CFSG/Certificates/Kernel/Common/Lce.lean","CFSG/Certificates/Kernel/Common/AddThm.lean","CFSG/Certificates/Kernel/Common/NatTree.lean","CFSG/Certificates/Kernel/Common/DataRoot.lean","Certificates/Data/Kernel/YModel/Text.lean","CFSG/Monster/B/Fischer/Fi22FormsData.lean","Certificates/Kernel/Sporadic/Fi22/F3152Bind.lean","Certificates/Data/CFSGNative/Fi22Pinned/fi22-forms.txt","Certificates/Data/CFSGNative/Fi22Pinned/fi22-invariant-form.txt"]:
+              (dep/name).parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(name,dep/name)
+          shutil.copyfile('lean-toolchain',tmp/'lean-toolchain')
+          (tmp/'lakefile.toml').write_text('name = "consumer"\n[[require]]\nname = "cfsg"\npath = ".lake/packages/cfsg"\n')
+          (dep/'lakefile.toml').write_text('name = "cfsg"\n[leanOptions]\nautoImplicit = false\nrelaxedAutoImplicit = false\n[[lean_lib]]\nname = "CFSG"\n[[lean_lib]]\nname = "Certificates"\n')
+          PY
+      - name: Run the real Fi22 proof and all changed readers from a separate Lake project
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/consumer"
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+          test ! -d Certificates
+          lake build +Certificates.Kernel.Sporadic.Fi22.F3152Bind:olean +CFSG.Certificates.Kernel.Common.LoadTree:olean +CFSG.Certificates.Kernel.Common.TextPiecesD:olean +CFSG.Certificates.Kernel.Common.TextRange:olean +CFSG.Certificates.Kernel.Common.Harness:olean +CFSG.Certificates.Kernel.BabyMonster.B64Gen:olean +CFSG.Certificates.Kernel.BabyMonster.PktGen:olean +CFSG.Certificates.Kernel.BabyMonster.Load:olean +CFSG.Certificates.Kernel.YModel.TextGen:olean +CFSG.Certificates.Kernel.YModel.TextSplit:olean +CFSG.Certificates.Kernel.Common.Repo:olean
+      - name: Publish only the reviewed edits to the existing fork branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          target=refs/heads/lean-4.36.0-certificate-paths
+          test "$(git ls-remote origin "$target" | cut -f1)" = f7e50d9de083f07e1ed61cbf778f2bdc0a92836a
+          git diff --cached --check
+          git commit -m 'Resolve certificate data from CFSG when built as a Lake dependency'
+          git push origin HEAD:"$target"
+          git rev-parse HEAD
