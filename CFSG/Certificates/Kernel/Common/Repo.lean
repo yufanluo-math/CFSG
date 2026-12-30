@@ -7,7 +7,8 @@ open Lean Elab Command
 
 namespace CFSG.KC.Repo
 
-meta def pkgRoot : CommandElabM System.FilePath := do
+-- TamePresentation fork: share the same package root with the certificate readers.
+public meta def pkgRoot : CommandElabM System.FilePath := do
   let m ← getMainModule
   if m.isAnonymous || m == `_stdin then return "."
   let mut p := System.FilePath.mk (← getFileName)

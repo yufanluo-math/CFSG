@@ -1,5 +1,7 @@
 module
 
+-- TamePresentation fork: resolve repository files from the calling CFSG module.
+public meta import CFSG.Certificates.Kernel.Common.Repo
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.Tab
 public import CFSG.Certificates.Kernel.Common.Tab
@@ -36,7 +38,7 @@ end CFSG.KC.LoadTree
 
 open CFSG.KC.LoadTree in
 elab "#load_ktree " id:ident path:str lb:num fan:num : command => do
-  let b ← IO.FS.readBinFile path.getString
+  let b ← IO.FS.readBinFile ((← CFSG.KC.Repo.pkgRoot) / path.getString)
   let F := id.getId
   let leafBytes := lb.getNat
   let nLeaves := (b.size + leafBytes - 1) / leafBytes

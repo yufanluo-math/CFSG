@@ -1,5 +1,7 @@
 module
 
+-- TamePresentation fork: resolve repository files from the calling CFSG module.
+public meta import CFSG.Certificates.Kernel.Common.Repo
 public import Certificates.Data.Kernel.YModel.Text
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.AddThm
@@ -36,7 +38,7 @@ open CFSG.KC.BM.B64Gen
 elab "#text_pieces " pre:ident sId:ident path:str size:num hash:num f:num k:num : command => do
   let P := pre.getId
   let sN ← liftCoreM <| realizeGlobalConstNoOverload sId
-  let b ← IO.FS.readBinFile path.getString
+  let b ← IO.FS.readBinFile ((← CFSG.KC.Repo.pkgRoot) / path.getString)
   unless b.size == size.getNat && b.hash.toNat == hash.getNat do
     throwError s!"{path.getString}: size {b.size} hash {b.hash.toNat}"
   unless k.getNat > 0 do throwError "piece size 0"

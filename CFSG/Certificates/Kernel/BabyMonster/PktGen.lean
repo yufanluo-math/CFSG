@@ -1,5 +1,7 @@
 module
 
+-- TamePresentation fork: resolve repository files from the calling CFSG module.
+public meta import CFSG.Certificates.Kernel.Common.Repo
 public import Certificates.Data.Kernel.YModel.Text
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.AddThm
@@ -46,7 +48,7 @@ open CFSG.KC.BM.PktGen
 elab "#text_lines " pre:ident sId:ident path:str size:num hash:num : command => do
   let P := pre.getId
   let sN ← liftCoreM <| realizeGlobalConstNoOverload sId
-  let b ← IO.FS.readBinFile path.getString
+  let b ← IO.FS.readBinFile ((← CFSG.KC.Repo.pkgRoot) / path.getString)
   unless b.size == size.getNat && b.hash.toNat == hash.getNat do
     throwError s!"{path.getString}: size {b.size} hash {b.hash.toNat}"
   let strE := mkConst ``String

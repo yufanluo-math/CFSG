@@ -1,5 +1,7 @@
 module
 
+-- TamePresentation fork: resolve repository files from the calling CFSG module.
+public meta import CFSG.Certificates.Kernel.Common.Repo
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.AddThm
 public meta import CFSG.Certificates.Kernel.Common.DataRoot
@@ -243,7 +245,7 @@ elab "quickRfl" : tactic =>
   Lean.Elab.Tactic.liftMetaFinishingTactic fun g => g.assign Lean.reflBoolTrue
 
 elab "#load_decls " path:str : command => do
-  let b ← IO.FS.readBinFile path.getString
+  let b ← IO.FS.readBinFile ((← CFSG.KC.Repo.pkgRoot) / path.getString)
   CFSG.KC.Load.withSync <| CFSG.KC.Load.loadLines .anonymous false b
 
 open CFSG.KC.Load in

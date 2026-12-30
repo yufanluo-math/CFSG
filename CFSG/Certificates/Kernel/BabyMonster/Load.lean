@@ -1,5 +1,7 @@
 module
 
+-- TamePresentation fork: resolve repository files from the calling CFSG module.
+public meta import CFSG.Certificates.Kernel.Common.Repo
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.AddThm
 public meta import CFSG.Certificates.Kernel.Common.DataRoot
@@ -116,7 +118,7 @@ elab "#bm_rows " pre:ident id:ident path:str size:num hash:num : command => do
     addDef (M ++ `rows) (mkApp (mkConst ``List [0]) listNatE) (mkList listNatE bs)
 
 elab "#bm_text " pre:ident id:ident path:str size:num hash:num : command => do
-  let path := path.getString
+  let path := ((← CFSG.KC.Repo.pkgRoot) / path.getString).toString
   let b ← IO.FS.readBinFile path
   unless b.size == size.getNat && b.hash.toNat == hash.getNat do
     throwError "text file {path}: size {b.size} hash {b.hash.toNat}, pinned {size.getNat} {hash.getNat}"
@@ -243,7 +245,7 @@ elab "#bm_defL " pre:ident tag:ident t:bmterm : command => do
 
 elab "#bm_hash_repo " paths:str* : command => do
   for p in paths do
-    let b ← IO.FS.readBinFile p.getString
+    let b ← IO.FS.readBinFile ((← CFSG.KC.Repo.pkgRoot) / p.getString)
     logInfo m!"PIN {p.getString} {b.size} {b.hash.toNat}"
 
 elab "#bm_hash " paths:str* : command => do

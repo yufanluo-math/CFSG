@@ -1,5 +1,7 @@
 module
 
+-- TamePresentation fork: resolve repository files from the calling CFSG module.
+public meta import CFSG.Certificates.Kernel.Common.Repo
 public import Certificates.Data.Kernel.YModel.Text
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.AddThm
@@ -48,7 +50,7 @@ syntax (name := textRange) "#text_range " ident str num num num (&" pieces " ide
 elab_rules : command
   | `(command| #text_range $sId:ident $path:str $lo:num $hi:num $hash:num
       $[pieces $pre? $f? $k?]?) => do
-  let path := path.getString
+  let path := ((← CFSG.KC.Repo.pkgRoot) / path.getString).toString
   if let some k := k? then
     unless k.getNat > 0 do throwError "piece size 0"
   let b ← readRange path lo.getNat hi.getNat hash.getNat
